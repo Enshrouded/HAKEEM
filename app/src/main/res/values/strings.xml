@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Health Assistant</string>
+    <string name="vitals_normal">All vitals normal</string>
+    <string name="monitoring_active">Health monitoring active</string>
+</resources>

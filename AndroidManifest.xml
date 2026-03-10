@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- ── Permissions ────────────────────────────────────────────────────── -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />           <!-- Emergency 911 -->
+    <uses-permission android:name="android.permission.SEND_SMS" />             <!-- Emergency SMS -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />        <!-- Voice commands -->
+
+    <!-- Health Connect permissions -->
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_OXYGEN_SATURATION" />
+    <uses-permission android:name="android.permission.health.READ_BLOOD_PRESSURE" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" />
+
+    <application
+        android:name=".HealthAutoApplication"
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:theme="@style/Theme.HealthAuto">
+
+        <!-- ── Android Auto meta-data (REQUIRED) ───────────────────────── -->
+        <!--
+             This tells the Android Auto host what category this app belongs to.
+             Valid categories: navigation, parking, charging, iot, weather
+             For a healthcare app we use "iot" (closest fit under Auto policies).
+        -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <!-- ── CarAppService (the Android Auto entry point) ────────────── -->
+        <service
+            android:name=".service.HealthCarAppService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:foregroundServiceType="health">
+            <intent-filter>
+                <!-- This intent registers us with the Android Auto host -->
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.IOT" />
+            </intent-filter>
+        </service>
+
+        <!-- ── Background Health Monitor Service ───────────────────────── -->
+        <service
+            android:name=".service.HealthMonitorService"
+            android:exported="false"
+            android:foregroundServiceType="health" />
+
+        <!-- ── BLE Scan receiver (wearable reconnect on boot) ──────────── -->
+        <receiver
+            android:name=".service.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- ── Main phone activity (for health permissions flow) ────────── -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+</manifest>

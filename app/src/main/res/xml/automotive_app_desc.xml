@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<automotiveApp>
+    <!--
+        Declares the app category for Android Auto.
+        "iot" is used for health/wellness apps under Auto's policy.
+    -->
+    <uses name="template"/>
+</automotiveApp>

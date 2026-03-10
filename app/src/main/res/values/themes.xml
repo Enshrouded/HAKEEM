@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose handles theming internally. This provides a light window background
+         so there's no white flash or mismatch on launch. -->
+    <style name="Theme.HealthAuto" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#5BA4B5</item>
+        <item name="colorPrimaryDark">#4A8A99</item>
+        <item name="colorAccent">#7BAF7B</item>
+        <item name="android:windowBackground">#FAF9F7</item>
+        <item name="android:statusBarColor">#FAF9F7</item>
+        <item name="android:navigationBarColor">#FAF9F7</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>
