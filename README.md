@@ -1,134 +1,48 @@
-# AI Healthcare Assistant — Android Auto
+# HAKEEM
 
-A production-ready **Android Auto app** built in **Kotlin** that monitors your
-health in real time while you drive, powered by the **Anthropic Claude API**.
+An Android phone prototype built with Kotlin and Jetpack Compose. The app demonstrates a dashboard with simulated vitals, a local symptom questionnaire and optional Gemini-generated responses. Use fictional data only. The project has not been clinically validated and should not guide medical decisions.
 
----
+## Follow one interaction
 
-## Architecture
+1. [MainActivity](app/src/main/java/com/healthauto/MainActivity.kt) creates the navigation graph and starts at the dashboard.
+2. The [symptom checker](app/src/main/java/com/healthauto/screen/SymptomCheckerScreen.kt) loads the first question for a selected symptom and follows the chosen answer to the next question.
+3. [TriageEngine](app/src/main/java/com/healthauto/triage/TriageEngine.kt) implements the local decision rules. Inspect `getFirstQuestion`, `getQuestion` and `calculateResult` to trace a path.
+4. [AIHealthRepository](app/src/main/java/com/healthauto/repository/AIHealthRepository.kt) handles optional network requests. The questionnaire rules are separate from generated text.
 
-```
-HealthCarAppService          ← Android Auto entry point (bound by the car host)
-    └── HealthSession        ← Manages screen lifecycle & back stack
-         └── HomeScreen      ← Main dashboard (PaneTemplate)
-              ├── VitalsDetailScreen    (ListTemplate)
-              ├── VoiceQueryScreen      (PaneTemplate + voice)
-              ├── MedicationScreen      (ListTemplate)
-              └── EmergencyScreen       (PaneTemplate + ACTION_CALL)
+## Project layout
 
-HealthMonitorService         ← Foreground service — runs even off Auto screens
-    ├── HealthRepository     ← Health Connect + BLE vitals aggregation
-    └── AIHealthRepository   ← Anthropic Claude API calls
-```
+| Path | Responsibility |
+| --- | --- |
+| [settings.gradle.kts](settings.gradle.kts) | Includes the single Android application module, `:app`. |
+| [app/build.gradle.kts](app/build.gradle.kts) | SDK levels, build configuration and libraries. |
+| [App manifest](app/src/main/AndroidManifest.xml) | Launcher activity, foreground service, receiver and permissions. |
+| [screen](app/src/main/java/com/healthauto/screen/) | Compose screens for the dashboard, profile, medication and questionnaire flows. |
+| [HealthRepository](app/src/main/java/com/healthauto/repository/HealthRepository.kt) | Emits simulated vitals every five seconds. |
+| [UserProfile](app/src/main/java/com/healthauto/model/UserProfile.kt) | Local profile storage using SharedPreferences and StateFlow. |
+| [SmartStepTracker](app/src/main/java/com/healthauto/tracking/SmartStepTracker.kt) | Step tracking logic. |
 
----
+The build uses `app/src/main`. The Kotlin files and manifest at the repository root are earlier experiments outside the app source set. In particular, the root car-service file does not make the current app an Android Auto build.
 
-## Setup
+## Build a local demo
 
-### 1. Prerequisites
-- Android Studio Hedgehog or newer
-- Android Auto Desktop Head Unit (DHU) emulator — [install guide](https://developer.android.com/training/cars/testing/dhu)
-- Anthropic API key
+Use Android Studio with support for Android Gradle Plugin 9.0.1, JDK 17, Android SDK Platform 35 and a device or emulator running Android 8.0 (API 26) or newer. The project includes a Gradle 9.2.1 wrapper and a Windows launcher.
 
-### 2. API Key
+1. Open the repository root in Android Studio. Use your own SDK location. Start with a fresh local configuration and leave the optional API key blank.
+2. Sync Gradle. In PowerShell at the repository root, run the following checks.
 
-Add to `local.properties` (never commit this file):
-```
-ANTHROPIC_API_KEY=sk-ant-your-key-here
+```powershell
+.\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:lintDebug
 ```
 
-In `app/build.gradle.kts` add inside `android { defaultConfig { ... } }`:
-```kotlin
-buildConfigField(
-    "String", "ANTHROPIC_API_KEY",
-    "\"${project.properties["ANTHROPIC_API_KEY"]}\""
-)
-```
+3. After a successful build, launch the app on an emulator. Check that the dashboard opens, a fictional profile survives a restart and questionnaire choices lead to the expected follow-up questions. Network-backed responses require separate configuration.
 
-Then in `AIHealthRepository.kt` change:
-```kotlin
-private val apiKey = "YOUR_ANTHROPIC_API_KEY"
-```
-to:
-```kotlin
-private val apiKey = BuildConfig.ANTHROPIC_API_KEY
-```
+**Build status.** Earlier build records include both a successful task and a compilation failure involving Hilt and Kotlin metadata. If the compiler reports metadata 2.2.0 with a maximum of 2.1.0, check the Hilt processor and Kotlin version pairing in the [root build file](build.gradle.kts). A clean debug build and device run still need verification.
 
-### 3. Run on DHU Emulator
+## Configuration and privacy
 
-```bash
-# 1. Build and install the app on a phone (or emulator)
-./gradlew installDebug
+- [local.properties.example](local.properties.example) documents the optional property. Keep Android Studio’s SDK location on your machine. Never reuse credentials from a previous checkout or commit.
+- The current build copies `GEMINI_API_KEY` into `BuildConfig`. Leave it empty for source review and offline tests. A key embedded in an APK can be extracted. Keep any configured build private and move provider requests behind a server before distribution.
+- Do not share personal records, device logs or configuration files. Check `git status` before committing. Ignore rules do not protect files Git already tracks.
+- Several navigation routes are placeholders. The simulated readings do not establish a live Health Connect or Bluetooth integration.
 
-# 2. In a separate terminal, start the DHU
-$ANDROID_HOME/extras/google/auto/desktop-head-unit
-
-# 3. On the phone, open Android Auto and the app will appear
-```
-
-### 4. Run on Real Android Auto
-- Plug your phone into a car with Android Auto
-- The "Health Assistant" app will appear in the car's app launcher
-
----
-
-## Key Files
-
-| File | Purpose |
-|------|---------|
-| `HealthCarAppService.kt` | Android Auto entry point — **start here** |
-| `HealthSession.kt` | Creates the first screen |
-| `HomeScreen.kt` | Main dashboard with live vitals + AI status |
-| `VitalsDetailScreen.kt` | Detailed vitals list |
-| `VoiceQueryScreen.kt` | AI voice Q&A |
-| `MedicationScreen.kt` | Medication schedule & guidance |
-| `EmergencyScreen.kt` | SOS — 911 call + location SMS |
-| `AIHealthRepository.kt` | Claude API integration |
-| `HealthRepository.kt` | Vitals aggregation (Health Connect + BLE) |
-| `HealthMonitorService.kt` | Background foreground service |
-
----
-
-## Android Auto Rules (Important)
-
-The Car App Library enforces these limits automatically:
-
-| Rule | Limit |
-|------|-------|
-| Actions per Pane | Max **4** |
-| List items (API level 1) | Max **6** |
-| Custom drawing | ❌ Not allowed — use templates only |
-| Direct mic access | ❌ Use CarVoiceInteractionSession |
-| Emergency calls (911) | ✅ Always allowed |
-
----
-
-## Replacing Simulated Data with Real Sensors
-
-### Health Connect (stored vitals)
-```kotlin
-val client = HealthConnectClient.getOrCreate(context)
-val request = ReadRecordsRequest(
-    recordType = HeartRateRecord::class,
-    timeRangeFilter = TimeRangeFilter.between(start, end)
-)
-val records = client.readRecords(request).records
-val latestHR = records.lastOrNull()?.samples?.lastOrNull()?.beatsPerMinute?.toInt()
-```
-
-### BLE Wearable (real-time stream)
-```kotlin
-// Add dependency: no.nordicsemi.android:ble:2.7.5
-class HeartRateManager(ctx: Context) : BleManager(ctx) {
-    // Implement GATT characteristic reads for
-    // UUID: 00002a37-0000-1000-8000-00805f9b34fb (Heart Rate Measurement)
-}
-```
-
----
-
-## Medical Disclaimer
-
-This app is for informational purposes only and is **not a medical device**.
-It does not replace professional medical advice, diagnosis, or treatment.
-Always consult a qualified healthcare provider for medical decisions.
