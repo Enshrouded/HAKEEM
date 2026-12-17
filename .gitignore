@@ -1,5 +1,47 @@
-# Project exclude paths
-/.gradle/
-/app/build/
-/app/build/intermediates/javac/debug/compileDebugJavaWithJavac/classes/
-/build/
+# Local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+credentials.json
+service-account*.json
+# Local tools
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local Android SDK, private configuration and signing files
+local.properties
+local.properties.*
+!local.properties.example
+**/google-services.json
+**/secrets.properties
+**/keystore.properties
+**/key.properties
+*.jks
+*.keystore
+*.pfx
+*.der
+*.crt
+
+# Gradle, Android Studio, Kotlin and native build output
+.gradle/
+.kotlin/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+*.apk
+*.aab
+*.ap_
+*.dex
+*.hprof
+*.log
+/log*.txt
+/build_out*.txt
+!gradle/wrapper/gradle-wrapper.jar
+

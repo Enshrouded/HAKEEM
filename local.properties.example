@@ -1,0 +1,5 @@
+# Optional for private local experiments only. Keep this example blank.
+# Android Studio creates local.properties and writes the SDK location.
+# Add the next line to that local file without replacing its sdk.dir entry.
+GEMINI_API_KEY=
+
